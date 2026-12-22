@@ -1,0 +1,41 @@
+
+-- SPRITE HUB MENU TOGGLE FIX
+
+local UIS = game:GetService("UserInputService")
+
+-- Главное окно: main
+-- Интерфейс: gui
+
+local toggle = Instance.new("TextButton")
+toggle.Name = "SPRITE_TOGGLE"
+toggle.Size = UDim2.fromOffset(115, 45)
+toggle.Position = UDim2.new(0, 15, 0.5, 0)
+toggle.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+toggle.TextColor3 = Color3.fromRGB(0, 255, 80)
+toggle.Text = "SPRITE OPEN"
+toggle.TextSize = 15
+toggle.Font = Enum.Font.GothamBold
+toggle.ZIndex = 100
+toggle.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 9)
+corner.Parent = toggle
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 255, 80)
+stroke.Thickness = 2
+stroke.Parent = toggle
+
+local function toggleMenu()
+    main.Visible = not main.Visible
+    toggle.Text = main.Visible and "SPRITE HIDE" or "SPRITE OPEN"
+end
+
+toggle.Activated:Connect(toggleMenu)
+
+-- Закрытие отдельной кнопкой
+closeButton.Activated:Connect(function()
+    main.Visible = false
+    toggle.Text = "SPRITE OPEN"
+end)
