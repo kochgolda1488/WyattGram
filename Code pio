@@ -1,48 +1,226 @@
 
--- SPRITE HUB MENU TOGGLE FIX
+-- SPRITE HUB V8 | MOBILE
+-- Local testing functions
 
-local player = game:GetService("Players").LocalPlayer
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local pg = player:WaitForChild("PlayerGui")
+
+local old = pg:FindFirstChild("SPRITE_HUB")
+if old then old:Destroy() end
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "SPRITE_HUB"
 gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+gui.Parent = pg
 
 local main = Instance.new("Frame")
-main.Size = UDim2.fromOffset(250, 180)
-main.Position = UDim2.new(0.5, -125, 0.5, -90)
-main.BackgroundColor3 = Color3.fromRGB(10,10,10)
+main.Size = UDim2.fromOffset(270,390)
+main.Position = UDim2.new(.5,-135,.5,-195)
+main.BackgroundColor3 = Color3.fromRGB(9,12,10)
 main.Parent = gui
 
 Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
 
 local stroke = Instance.new("UIStroke",main)
-stroke.Color = Color3.fromRGB(0,255,80)
+stroke.Color = Color3.fromRGB(0,255,90)
+stroke.Thickness = 2
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1,0,0,50)
+title.Size = UDim2.new(1,0,0,48)
 title.BackgroundTransparency = 1
-title.Text = "SPRITE HUB"
-title.TextColor3 = Color3.fromRGB(0,255,80)
+title.Text = "SPRITE HUB V8"
+title.TextColor3 = Color3.fromRGB(0,255,90)
 title.Font = Enum.Font.GothamBold
-title.TextSize = 23
+title.TextSize = 22
 title.Parent = main
 
-local closeButton = Instance.new("TextButton")
-closeButton.Size = UDim2.new(0.8,0,0,40)
-closeButton.Position = UDim2.new(0.1,0,0,80)
-closeButton.Text = "HIDE MENU"
-closeButton.Parent = main
+local function button(name,y,callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(.88,0,0,38)
+    b.Position = UDim2.new(.06,0,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(22,28,23)
+    b.TextColor3 = Color3.fromRGB(0,255,90)
+    b.Text = name
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 14
+    b.Parent = main
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,7)
+    b.Activated:Connect(callback)
+    return b
+end
 
+-- SPEED
+local speed = 16
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(.88,0,0,25)
+speedLabel.Position = UDim2.new(.06,0,0,50)
+speedLabel.BackgroundTransparency = 1
+speedLabel.TextColor3 = Color3.new(1,1,1)
+speedLabel.Text = "SPEED: 16"
+speedLabel.Parent = main
+
+local slider = Instance.new("TextButton")
+slider.Size = UDim2.new(.88,0,0,25)
+slider.Position = UDim2.new(.06,0,0,76)
+slider.BackgroundColor3 = Color3.fromRGB(35,45,36)
+slider.Text = "TAP TO INCREASE SPEED"
+slider.TextColor3 = Color3.fromRGB(0,255,90)
+slider.Parent = main
+
+slider.Activated:Connect(function()
+    speed = speed + 5
+    if speed > 100 then speed = 16 end
+    speedLabel.Text = "SPEED: "..speed
+    local h = player.Character and
+        player.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.WalkSpeed = speed end
+end)
+
+-- FLY
+local flying = false
+local flyUp = false
+local flyDown = false
+local flyConnection
+
+local function makeFlyButton(text,x,y,callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(65,42)
+    b.Position = UDim2.new(x,0,y,0)
+    b.BackgroundColor3 = Color3.fromRGB(0,100,40)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Text = text
+    b.Parent = gui
+    b.Visible = false
+    b.Activated:Connect(callback)
+    return b
+end
+
+local upButton = makeFlyButton("UP",.78,.65,function()
+    flyUp = not flyUp
+end)
+
+local downButton = makeFlyButton("DOWN",.78,.75,function()
+    flyDown = not flyDown
+end)
+
+button("FLY ON / OFF",115,function()
+    flying = not flying
+    upButton.Visible = flying
+    downButton.Visible = flying
+
+    if flyConnection then
+        flyConnection:Disconnect()
+        flyConnection = nil
+    end
+
+    if flying then
+        flyConnection = RunService.Heartbeat:Connect(function()
+            local char = player.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if not root or not hum then return end
+
+            hum:ChangeState(Enum.HumanoidStateType.Physics)
+            local direction = hum.MoveDirection
+            local vertical = (flyUp and 1 or 0) - (flyDown and 1 or 0)
+            root.AssemblyLinearVelocity =
+                direction * speed + Vector3.new(0,vertical*speed,0)
+        end)
+    else
+        local hum = player.Character and
+            player.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum:ChangeState(Enum.HumanoidStateType.GettingUp) end
+    end
+end)
+
+-- ESP LOCAL VISUAL
+local esp = false
+
+local function refreshESP()
+    for _,p in ipairs(Players:GetPlayers()) do
+        if p ~= player and p.Character then
+            local char = p.Character
+            local oldHighlight = char:FindFirstChild("SPRITE_ESP")
+            if oldHighlight then oldHighlight:Destroy() end
+
+            if esp then
+                local h = Instance.new("Highlight")
+                h.Name = "SPRITE_ESP"
+                h.FillColor = Color3.fromRGB(0,255,90)
+                h.OutlineColor = Color3.new(1,1,1)
+                h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                h.Parent = char
+            end
+        end
+    end
+end
+
+button("ESP ON / OFF",165,function()
+    esp = not esp
+    refreshESP()
+end)
+
+Players.PlayerAdded:Connect(function(p)
+    p.CharacterAdded:Connect(function()
+        task.wait(1)
+        refreshESP()
+    end)
+end)
+
+-- NOCLIP LOCAL TEST
+local noclip = false
+local original = {}
+local noclipConnection
+
+button("NOCLIP ON / OFF",215,function()
+    noclip = not noclip
+
+    if noclipConnection then
+        noclipConnection:Disconnect()
+        noclipConnection = nil
+    end
+
+    if noclip then
+        noclipConnection = RunService.Stepped:Connect(function()
+            local char = player.Character
+            if not char then return end
+
+            for _,part in ipairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    if original[part] == nil then
+                        original[part] = part.CanCollide
+                    end
+                    part.CanCollide = false
+                end
+            end
+        end)
+    else
+        for part,value in pairs(original) do
+            if part and part.Parent then
+                part.CanCollide = value
+            end
+        end
+        table.clear(original)
+    end
+end)
+
+-- HIDE / OPEN
 local toggle = Instance.new("TextButton")
-toggle.Size = UDim2.fromOffset(115,45)
-toggle.Position = UDim2.new(0,15,0.5,0)
+toggle.Size = UDim2.fromOffset(115,42)
+toggle.Position = UDim2.new(0,10,.5,0)
+toggle.BackgroundColor3 = Color3.fromRGB(5,15,8)
+toggle.TextColor3 = Color3.fromRGB(0,255,90)
 toggle.Text = "SPRITE OPEN"
-toggle.TextColor3 = Color3.fromRGB(0,255,80)
-toggle.BackgroundColor3 = Color3.fromRGB(10,10,10)
 toggle.Visible = false
 toggle.Parent = gui
 
-closeButton.Activated:Connect(function()
+Instance.new("UICorner",toggle).CornerRadius = UDim.new(0,8)
+
+button("HIDE MENU",265,function()
     main.Visible = false
     toggle.Visible = true
 end)
@@ -51,3 +229,5 @@ toggle.Activated:Connect(function()
     main.Visible = true
     toggle.Visible = false
 end)
+
+print("SPRITE HUB V8 LOADED")
