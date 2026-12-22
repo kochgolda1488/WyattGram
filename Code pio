@@ -1,41 +1,53 @@
 
 -- SPRITE HUB MENU TOGGLE FIX
 
-local UIS = game:GetService("UserInputService")
+local player = game:GetService("Players").LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "SPRITE_HUB"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
 
--- Главное окно: main
--- Интерфейс: gui
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(250, 180)
+main.Position = UDim2.new(0.5, -125, 0.5, -90)
+main.BackgroundColor3 = Color3.fromRGB(10,10,10)
+main.Parent = gui
+
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
+
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = Color3.fromRGB(0,255,80)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,50)
+title.BackgroundTransparency = 1
+title.Text = "SPRITE HUB"
+title.TextColor3 = Color3.fromRGB(0,255,80)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 23
+title.Parent = main
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0.8,0,0,40)
+closeButton.Position = UDim2.new(0.1,0,0,80)
+closeButton.Text = "HIDE MENU"
+closeButton.Parent = main
 
 local toggle = Instance.new("TextButton")
-toggle.Name = "SPRITE_TOGGLE"
-toggle.Size = UDim2.fromOffset(115, 45)
-toggle.Position = UDim2.new(0, 15, 0.5, 0)
-toggle.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
-toggle.TextColor3 = Color3.fromRGB(0, 255, 80)
+toggle.Size = UDim2.fromOffset(115,45)
+toggle.Position = UDim2.new(0,15,0.5,0)
 toggle.Text = "SPRITE OPEN"
-toggle.TextSize = 15
-toggle.Font = Enum.Font.GothamBold
-toggle.ZIndex = 100
+toggle.TextColor3 = Color3.fromRGB(0,255,80)
+toggle.BackgroundColor3 = Color3.fromRGB(10,10,10)
+toggle.Visible = false
 toggle.Parent = gui
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 9)
-corner.Parent = toggle
-
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(0, 255, 80)
-stroke.Thickness = 2
-stroke.Parent = toggle
-
-local function toggleMenu()
-    main.Visible = not main.Visible
-    toggle.Text = main.Visible and "SPRITE HIDE" or "SPRITE OPEN"
-end
-
-toggle.Activated:Connect(toggleMenu)
-
--- Закрытие отдельной кнопкой
 closeButton.Activated:Connect(function()
     main.Visible = false
-    toggle.Text = "SPRITE OPEN"
+    toggle.Visible = true
+end)
+
+toggle.Activated:Connect(function()
+    main.Visible = true
+    toggle.Visible = false
 end)
